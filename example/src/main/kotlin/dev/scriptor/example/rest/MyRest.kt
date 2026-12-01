@@ -80,48 +80,46 @@ class MyRest {
     }
 
     @Get("/test", "text/html")
-    fun getTest(): String {
-        return bundle {
-            html {
-                head {
-                    title("Hello world!")
+    fun getTest(): String = bundle {
+        html {
+            head {
+                title("Hello world!")
+            }
+
+            body {
+                h1 { +"Hello world!" }
+                p { +"Lorem ipsum dolor sit amet" }
+
+                button {
+                    +"Click me!"
+
+                    on("click") {
+                        emit(console.log("Hello world from click listener!"))
+                    }
                 }
 
-                body {
-                    h1 { +"Hello world!" }
-                    p { +"Lorem ipsum dolor sit amet" }
+                h2 { +"some split content" }
 
-                    button {
-                        +"Click me!"
-
-                        on("click") {
-                            emit(console.log("Hello world from click listener!"))
-                        }
+                div({ htmlClass = "split" }) {
+                    section {
+                        h3 { +"something on the left" }
                     }
 
-                    h2 { +"some split content" }
-
-                    div({ htmlClass = "split" }) {
-                        section {
-                            h3 { +"something on the left" }
-                        }
-
-                        section {
-                            h3 { +"something on the right" }
-                        }
+                    section {
+                        h3 { +"something on the right" }
                     }
                 }
             }
+        }
 
-            style {
-                define("div.split") {
-                    display = CssDisplay.FLEX
-                    flexDirection = CssFlexDirection.ROW
-                    flexWrap = CssFlexWrap.NOWRAP
-                    alignItems = CssAlignItems.FLEX_START
-                    justifyContent = CssJustifyContent.SPACE_BETWEEN
-                }
+        style {
+            define("div.split") {
+                display = CssDisplay.FLEX
+                flexDirection = CssFlexDirection.ROW
+                flexWrap = CssFlexWrap.NOWRAP
+                alignItems = CssAlignItems.FLEX_START
+                justifyContent = CssJustifyContent.SPACE_BETWEEN
             }
-        }.toString()
-    }
+        }
+    }.toString()
 }
