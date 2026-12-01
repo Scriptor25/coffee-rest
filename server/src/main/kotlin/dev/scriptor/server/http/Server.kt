@@ -395,7 +395,7 @@ class Server(
                 (key in provider) to (provider[key])
             }
 
-            else -> (parameter.type in provider) to (provider[parameter.type])
+            else -> (parameter.type in provider) to (provider[parameter.type, Any::class])
         }
     }
 

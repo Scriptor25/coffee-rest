@@ -52,7 +52,7 @@ private fun finalizeInstances(provider: Provider, instances: List<Any>) {
                         is Inject -> {
                             val type = property.returnType
                             hasValue = type in provider
-                            value = provider[type]
+                            value = provider[type, Any::class]
                             break
                         }
 
@@ -196,7 +196,7 @@ private fun <T : Any> createInstance(provider: Provider, klass: KClass<T>): T {
                         is Inject -> {
                             val type = parameter.type
                             hasValue = type in provider
-                            value = provider[type]
+                            value = provider[type, Any::class]
                             break
                         }
 

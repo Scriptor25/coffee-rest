@@ -8,12 +8,13 @@ import kotlin.reflect.KClass
 import kotlin.reflect.KType
 import kotlin.reflect.full.isSubtypeOf
 import kotlin.reflect.full.starProjectedType
+import kotlin.reflect.safeCast
 import kotlin.reflect.typeOf
 
 class Provider {
 
     private val converters = mutableMapOf<Pair<KType, KType>, AnyConverterFn>()
-    private val conversions = mutableMapOf<Pair<KType, KType>, Conversion>()
+    private val conversions = mutableMapOf<Pair<KType, KType>, Conversion?>()
     private val contexts = mutableMapOf<KType, Any>()
     private val named = mutableMapOf<String, Any?>()
 
@@ -23,8 +24,10 @@ class Provider {
 
     private fun getConversion(key: Pair<KType, KType>): AnyConverterFn? {
         if (key in conversions) {
-            val convert = conversions[key]!!
-            return { convert(it) }
+            when (val convert = conversions[key]) {
+                null -> return null
+                else -> return { convert(it) }
+            }
         }
 
         data class Node(
@@ -63,6 +66,7 @@ class Provider {
             }
         }
 
+        conversions[key] = null
         return null
     }
 
@@ -101,44 +105,46 @@ class Provider {
         return getConversion(key)
     }
 
-    operator fun get(key: KType): Any? {
-        return contexts
+    operator fun <T : Any> get(key: KType, klass: KClass<T>): T? {
+        val value = contexts
             .filter { it.key.isSubtypeOf(key) }
             .values
             .firstOrNull()
+        return klass.safeCast(value)
     }
 
-    operator fun get(key: String): Any? {
-        return named[key]
+    operator fun <T : Any> get(key: String, klass: KClass<T>): T? {
+        val value = named[key]
+        return klass.safeCast(value)
     }
 
-    inline fun <reified S, reified D> setT(noinline value: ConverterFn<S, D>) {
+    inline fun <reified S, reified D> set(noinline value: ConverterFn<S, D>) {
         val src = typeOf<S>()
         val dst = typeOf<D>()
 
         set(src to dst, value as AnyConverterFn)
     }
 
-    inline fun <reified T : Any> setT(value: T) {
+    inline fun <reified T : Any> set(value: T) {
         val type = typeOf<T>()
 
         set(type, value)
     }
 
-    inline fun <reified T> containsT(): Boolean {
+    inline fun <reified T> contains(): Boolean {
         val type = typeOf<T>()
 
         return contains(type)
     }
 
-    inline fun <reified T> getT(): T? {
+    inline fun <reified T : Any> get(): T? {
         val key = typeOf<T>()
 
-        return get(key) as? T
+        return get(key, T::class)
     }
 
-    inline fun <reified T> getT(key: String): T? {
-        return get(key) as? T
+    inline operator fun <reified T : Any> get(key: String): T? {
+        return get(key, T::class)
     }
 
     inline operator fun <reified S, reified D> invoke(value: S): D {
