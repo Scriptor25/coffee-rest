@@ -68,6 +68,7 @@ class Provider {
 
     operator fun set(key: Pair<KType, KType>, value: AnyConverterFn) {
         converters[key] = value
+        conversions.clear()
     }
 
     operator fun set(key: KType, value: Any) {
