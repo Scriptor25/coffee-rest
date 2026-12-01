@@ -5,7 +5,6 @@ name = "coffee-rest-jvm"
 
 [dependencies]
 modules = [
-    "reflect",
     "server",
 ]
 

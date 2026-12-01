@@ -1,8 +1,8 @@
 package dev.scriptor.server.http
 
-import dev.scriptor.reflect.Type
 import dev.scriptor.server.Parameter
 import dev.scriptor.server.security.SecurityPolicy
+import kotlin.reflect.KType
 
 data class RouteMetadata(
     val method: Method,
@@ -11,7 +11,7 @@ data class RouteMetadata(
     val result: String?,
     val security: SecurityPolicy,
     val parameters: List<Parameter>,
-    val returns: Type,
+    val returns: KType,
     val callee: (Map<Int, Any?>) -> Any?,
 ) : Comparable<RouteMetadata> {
 

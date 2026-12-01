@@ -1,6 +1,5 @@
 package dev.scriptor.server.jvm
 
-import dev.scriptor.reflect.getType
 import dev.scriptor.server.*
 import dev.scriptor.server.converter.Converter
 import dev.scriptor.server.http.Method
@@ -51,7 +50,7 @@ private fun finalizeInstances(provider: Provider, instances: List<Any>) {
                 for (annotation in property.annotations) {
                     when (annotation) {
                         is Inject -> {
-                            val type = getType(property.returnType)
+                            val type = property.returnType
                             hasValue = type in provider
                             value = provider[type]
                             break
@@ -95,7 +94,7 @@ private fun scan(provider: Provider, klass: KClass<*>): Any? {
 
         val instance = createInstance(provider, klass)
 
-        provider[getType(src) to getType(dst)] = { instance(it) }
+        provider[src to dst] = { instance(it) }
         return instance
     }
 
@@ -128,7 +127,7 @@ private fun scan(server: Server, klass: KClass<*>): Any? {
 
         val instance = createInstance(server.provider, klass)
 
-        server.provider[getType(src) to getType(dst)] = { instance(it) }
+        server.provider[src to dst] = { instance(it) }
         return instance
     }
 
@@ -195,7 +194,7 @@ private fun <T : Any> createInstance(provider: Provider, klass: KClass<T>): T {
                 for (annotation in parameter.annotations) {
                     when (annotation) {
                         is Inject -> {
-                            val type = getType(parameter.type)
+                            val type = parameter.type
                             hasValue = type in provider
                             value = provider[type]
                             break
@@ -423,7 +422,7 @@ private fun Server.register(
     callee: KCallable<*>,
     route: Route,
 ) {
-    val returns = getType(callee.returnType)
+    val returns = callee.returnType
     val parameters = callee.parameters.mapNotNull {
         var annotation: ParameterAnnotation? = null
         for (a in it.annotations) {
@@ -458,7 +457,7 @@ private fun Server.register(
             Parameter(
                 it.index,
                 it.name ?: "",
-                getType(it.type),
+                it.type,
                 when (kind) {
                     CONTEXT -> ParameterKind.CONTEXT
                     VALUE -> ParameterKind.VALUE

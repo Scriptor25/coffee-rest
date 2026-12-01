@@ -1,6 +1,5 @@
 package dev.scriptor.server.http
 
-import dev.scriptor.reflect.*
 import dev.scriptor.server.*
 import dev.scriptor.server.converter.ConverterFn
 import dev.scriptor.server.request.AsteriskRequestTarget
@@ -26,6 +25,8 @@ import kotlin.concurrent.timerTask
 import kotlin.io.path.Path
 import kotlin.io.path.absolute
 import kotlin.reflect.KClass
+import kotlin.reflect.KType
+import kotlin.reflect.typeOf
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.measureTime
@@ -78,7 +79,7 @@ class Server(
         result: String? = null,
         security: SecurityPolicy = SecurityPolicy.Public,
         parameters: List<Parameter> = emptyList(),
-        returns: Type = getType<Unit>(),
+        returns: KType = typeOf<Unit>(),
         callee: (Map<Int, Any?>) -> Any?,
     ) {
         val metadata = RouteMetadata(
@@ -100,26 +101,20 @@ class Server(
             for (entry in entries) {
                 for (parameter in entry.parameters) {
                     val hasValue = when (parameter.kind) {
-                        ParameterKind.CONTEXT -> when (parameter.type) {
-                            is ClassReference -> when (parameter.type.id) {
-                                getClassId<Logger>() -> true
-                                getClassId<Provider>() -> true
-                                getClassId<Principal>() -> true
-                                getClassId<ConverterFn<*, *>>() -> {
-                                    val src = parameter.type.arguments[0]
-                                    val dst = parameter.type.arguments[1]
+                        ParameterKind.CONTEXT -> when (parameter.type.classifier) {
+                            Logger::class -> true
+                            Provider::class -> true
+                            Principal::class -> true
+                            ConverterFn::class -> {
+                                val src = parameter.type.arguments[0]
+                                val dst = parameter.type.arguments[1]
 
-                                    val srcType =
-                                        if (src is TypeProjection) src.type
-                                        else error("converting star projection not supported (at $parameter)")
-                                    val dstType =
-                                        if (dst is TypeProjection) dst.type
-                                        else error("converting star projection not supported (at $parameter)")
+                                val srcType = src.type
+                                    ?: error("converting star projection not supported (at $parameter)")
+                                val dstType = dst.type
+                                    ?: error("converting star projection not supported (at $parameter)")
 
-                                    (srcType to dstType) in provider
-                                }
-
-                                else -> parameter.type in provider
+                                (srcType to dstType) in provider
                             }
 
                             else -> parameter.type in provider
@@ -127,7 +122,7 @@ class Server(
 
                         ParameterKind.VALUE -> {
                             val hasValue: Boolean
-                            val type: Type
+                            val type: KType
 
                             when (val annotation = parameter.annotation) {
                                 is ParameterAnnotation.Path -> {
@@ -136,33 +131,31 @@ class Server(
 
                                     hasValue = name in entry.pathname
                                     type =
-                                        if (collecting) getType<Array<String>>()
-                                        else getType<String>()
+                                        if (collecting) typeOf<Array<String>>()
+                                        else typeOf<String>()
                                 }
 
                                 is ParameterAnnotation.Query -> {
-                                    val collecting =
-                                        parameter.type is ClassReference && parameter.type.id == getClassId<Array<*>>()
+                                    val collecting = parameter.type.classifier == Array::class
 
                                     hasValue = true
                                     type =
-                                        if (collecting) getType<Array<String>>()
-                                        else getType<String>()
+                                        if (collecting) typeOf<Array<String>>()
+                                        else typeOf<String>()
                                 }
 
                                 is ParameterAnnotation.Header -> {
-                                    val collecting =
-                                        parameter.type is ClassReference && parameter.type.id == getClassId<Array<*>>()
+                                    val collecting = parameter.type.classifier == Array::class
 
                                     hasValue = true
                                     type =
-                                        if (collecting) getType<Array<String>>()
-                                        else getType<String>()
+                                        if (collecting) typeOf<Array<String>>()
+                                        else typeOf<String>()
                                 }
 
                                 is ParameterAnnotation.Body -> {
                                     hasValue = true
-                                    type = getType<MessageBody>()
+                                    type = typeOf<MessageBody>()
                                 }
 
                                 is ParameterAnnotation.None -> error("$parameter is missing annotation")
@@ -188,7 +181,7 @@ class Server(
 
                 checkConvertible(
                     entry.returns,
-                    getType<Result>(),
+                    typeOf<Result>(),
                     "at $entry -> return type"
                 )
             }
@@ -269,13 +262,13 @@ class Server(
         running = false
     }
 
-    private fun checkConvertible(src: Type, dst: Type, where: String) {
+    private fun checkConvertible(src: KType, dst: KType, where: String) {
         if ((src to dst) in provider) return
 
         error("no conversion path from $src to $dst ($where)")
     }
 
-    private fun convert(value: Any?, src: Type, dst: Type): Any? {
+    private fun convert(value: Any?, src: KType, dst: KType): Any? {
         val convert = provider[src to dst]
             ?: error("no conversion path from $src to $dst")
 
@@ -384,28 +377,22 @@ class Server(
     }
 
     private fun getContextArgument(parameter: Parameter, principal: Principal?): Pair<Boolean, Any?> {
-        return when (parameter.type) {
-            is ClassReference -> when (parameter.type.id) {
-                getClassId<Logger>() -> true to log
-                getClassId<Provider>() -> true to provider
-                getClassId<Principal>() -> true to principal
-                getClassId<ConverterFn<*, *>>() -> {
-                    val src = parameter.type.arguments[0]
-                    val dst = parameter.type.arguments[1]
+        return when (parameter.type.classifier) {
+            Logger::class -> true to log
+            Provider::class -> true to provider
+            Principal::class -> true to principal
+            ConverterFn::class -> {
+                val src = parameter.type.arguments[0]
+                val dst = parameter.type.arguments[1]
 
-                    val srcType =
-                        if (src is TypeProjection) src.type
-                        else error("converting star projection not supported (at $parameter)")
-                    val dstType =
-                        if (dst is TypeProjection) dst.type
-                        else error("converting star projection not supported (at $parameter)")
+                val srcType = src.type
+                    ?: error("converting star projection not supported (at $parameter)")
+                val dstType = dst.type
+                    ?: error("converting star projection not supported (at $parameter)")
 
-                    val key = srcType to dstType
+                val key = srcType to dstType
 
-                    (key in provider) to (provider[key])
-                }
-
-                else -> (parameter.type in provider) to (provider[parameter.type])
+                (key in provider) to (provider[key])
             }
 
             else -> (parameter.type in provider) to (provider[parameter.type])
@@ -418,7 +405,7 @@ class Server(
         route: RouteMetadata,
         parameter: Parameter,
     ): Pair<Boolean, Any?> {
-        val type: Type
+        val type: KType
         val hasValueOrNull: Boolean
         val value: Any?
 
@@ -432,10 +419,10 @@ class Server(
                 hasValueOrNull = name in route.pathname
                 value =
                     if (collecting) {
-                        type = getType<Array<String>>()
+                        type = typeOf<Array<String>>()
                         values.toTypedArray()
                     } else {
-                        type = getType<String>()
+                        type = typeOf<String>()
                         values.firstOrNull()
                     }
             }
@@ -443,16 +430,16 @@ class Server(
             is ParameterAnnotation.Query -> {
                 val name = annotation.name ?: parameter.name
 
-                val collecting = parameter.type is ClassReference && parameter.type.id == getClassId<Array<*>>()
+                val collecting = parameter.type.classifier == Array::class
                 val values = request.query.getAll(name)
 
-                hasValueOrNull = parameter.type.nullable || name in request.query
+                hasValueOrNull = parameter.type.isMarkedNullable || name in request.query
                 value =
                     if (collecting) {
-                        type = getType<Array<String>>()
+                        type = typeOf<Array<String>>()
                         values.toTypedArray()
                     } else {
-                        type = getType<String>()
+                        type = typeOf<String>()
                         values.firstOrNull()
                     }
             }
@@ -460,22 +447,22 @@ class Server(
             is ParameterAnnotation.Header -> {
                 val name = annotation.name ?: parameter.name
 
-                val collecting = parameter.type is ClassReference && parameter.type.id == getClassId<Array<*>>()
+                val collecting = parameter.type.classifier == Array::class
                 val values = request.headers.getAll(name)
 
-                hasValueOrNull = parameter.type.nullable || name in request.headers
+                hasValueOrNull = parameter.type.isMarkedNullable || name in request.headers
                 value =
                     if (collecting) {
-                        type = getType<Array<String>>()
+                        type = typeOf<Array<String>>()
                         values.toTypedArray()
                     } else {
-                        type = getType<String>()
+                        type = typeOf<String>()
                         values.firstOrNull()
                     }
             }
 
             is ParameterAnnotation.Body -> {
-                type = getType<MessageBody>()
+                type = typeOf<MessageBody>()
                 hasValueOrNull = true
                 value = request.body
             }
@@ -523,7 +510,7 @@ class Server(
                 throw BadRequestSignal()
             }
 
-            if (value == null && !parameter.type.nullable) {
+            if (value == null && !parameter.type.isMarkedNullable) {
                 throw BadRequestSignal()
             }
 
@@ -580,7 +567,7 @@ class Server(
                 val result = convert(
                     value,
                     type,
-                    getType<Result>(),
+                    typeOf<Result>(),
                 ) as Result
 
                 Result(

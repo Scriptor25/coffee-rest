@@ -5,7 +5,6 @@ name = "example"
 
 [dependencies]
 modules = [
-    "reflect",
     "server",
     "server-jvm",
     "server-ui",

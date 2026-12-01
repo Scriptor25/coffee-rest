@@ -3,11 +3,6 @@ type = "library"
 [artifact]
 name = "coffee-rest"
 
-[dependencies]
-modules = [
-    "reflect",
-]
-
 [sources.main]
 
 [library]

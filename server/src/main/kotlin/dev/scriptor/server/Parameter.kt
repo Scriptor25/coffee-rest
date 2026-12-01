@@ -1,6 +1,6 @@
 package dev.scriptor.server
 
-import dev.scriptor.reflect.Type
+import kotlin.reflect.KType
 
 enum class ParameterKind {
     CONTEXT,
@@ -10,7 +10,7 @@ enum class ParameterKind {
 data class Parameter(
     val index: Int,
     val name: String,
-    val type: Type,
+    val type: KType,
     val kind: ParameterKind,
     val optional: Boolean,
     val varargs: Boolean,

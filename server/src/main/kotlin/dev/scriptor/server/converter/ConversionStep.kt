@@ -1,9 +1,9 @@
 package dev.scriptor.server.converter
 
-import dev.scriptor.reflect.Type
+import kotlin.reflect.KType
 
 data class ConversionStep(
-    val src: Type,
-    val dst: Type,
+    val src: KType,
+    val dst: KType,
     val converter: ConverterFn<Any?, Any?>,
 )
