@@ -11,7 +11,7 @@ modules = [
     "server-ui",
 ]
 maven = [
-    "org.json:json:20260522",
+    "org.json:json:20260814",
 ]
 
 [sources.main]
