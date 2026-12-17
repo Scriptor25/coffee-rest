@@ -9,20 +9,36 @@ interface JsExpression : JsNode {
         operator fun getValue(self: Any?, property: KProperty<*>): T = get()
     }
 
-    data class Proxy(val get: () -> JsExpression) {
+    data class MutableTypedProxy<T : JsExpression>(val get: () -> T, val set: (T) -> JsExpression) {
 
-        operator fun getValue(self: Any?, property: KProperty<*>): JsExpression = get()
+        operator fun getValue(self: Any?, property: KProperty<*>): T = get()
+        operator fun setValue(self: Any?, property: KProperty<*>, value: T) = set(value)
     }
 
-    fun <T : JsExpression> proxy(name: String, factory: (JsExpression) -> T): TypedProxy<T> {
+    fun <T : JsExpression> proxy(
+        name: String,
+        deserialize: (JsExpression) -> T,
+    ): TypedProxy<T> {
         return TypedProxy(
-            get = { factory(get(name)) },
+            get = { deserialize(get(name)) },
         )
     }
 
-    fun proxy(name: String): Proxy {
-        return Proxy(
+    fun <T : JsExpression> proxy(
+        name: String,
+        deserialize: (JsExpression) -> T,
+        serialize: (T) -> JsExpression,
+    ): MutableTypedProxy<T> {
+        return MutableTypedProxy(
+            get = { deserialize(get(name)) },
+            set = { get(name) assign serialize(it) }
+        )
+    }
+
+    fun proxy(name: String): MutableTypedProxy<JsExpression> {
+        return MutableTypedProxy(
             get = { get(name) },
+            set = { get(name) assign it }
         )
     }
 

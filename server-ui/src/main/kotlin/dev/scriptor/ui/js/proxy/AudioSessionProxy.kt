@@ -5,5 +5,5 @@ import dev.scriptor.ui.js.JsExpression
 class AudioSessionProxy(value: JsExpression) : JsProxy(value) {
 
     val state by proxy("state")
-    val type by proxy("type")
+    var type by proxy("type")
 }

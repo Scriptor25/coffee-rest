@@ -3,8 +3,15 @@ package dev.scriptor.ui
 import dev.scriptor.ui.css.builder.CssNodesBuilder
 import dev.scriptor.ui.dom.builder.WithBundle
 import dev.scriptor.ui.html.builder.HtmlDocumentBuilder
+import dev.scriptor.ui.js.JsExpression
 import dev.scriptor.ui.js.builder.JsNodesBuilder
+import dev.scriptor.ui.js.proxy.ElementProxy
 import kotlin.reflect.KClass
+
+class ElementRef<T : ElementProxy> internal constructor(
+    val id: String,
+    val expression: JsExpression,
+)
 
 class Bundle internal constructor() {
 
@@ -32,17 +39,19 @@ class Bundle internal constructor() {
     val script = JsNodesBuilder()
     val style = CssNodesBuilder()
 
-    fun script(block: JsNodesBuilder.() -> Unit) {
-        script.apply(block)
-    }
-
-    fun style(block: CssNodesBuilder.() -> Unit) {
-        style.apply(block)
-    }
-
     fun html(block: WithBundle<HtmlDocumentBuilder>) {
         document.block()
     }
+
+    fun script(block: WithBundle<JsNodesBuilder>) {
+        script.block()
+    }
+
+    fun style(block: WithBundle<CssNodesBuilder>) {
+        style.block()
+    }
+
+    fun ref()
 
     override fun toString(): String = document.build().toXmlString()
 }
