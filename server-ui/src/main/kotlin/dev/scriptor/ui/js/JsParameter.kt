@@ -2,7 +2,7 @@ package dev.scriptor.ui.js
 
 data class JsParameter(
     val name: String,
-    val collect: Boolean,
+    val collect: Boolean = false,
 ) {
 
     fun toJsString(): String =

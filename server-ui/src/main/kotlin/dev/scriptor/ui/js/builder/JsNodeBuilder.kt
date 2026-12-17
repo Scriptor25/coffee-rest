@@ -1,10 +1,7 @@
 package dev.scriptor.ui.js.builder
 
 import dev.scriptor.ui.js.*
-import dev.scriptor.ui.js.proxy.ConsoleProxy
-import dev.scriptor.ui.js.proxy.DocumentProxy
-import dev.scriptor.ui.js.proxy.MathProxy
-import dev.scriptor.ui.js.proxy.WindowProxy
+import dev.scriptor.ui.js.proxy.*
 
 abstract class JsNodeBuilder<T> : JsExpressionBuilder<T> {
 
@@ -15,6 +12,7 @@ abstract class JsNodeBuilder<T> : JsExpressionBuilder<T> {
     val document = DocumentProxy(JsSymbol("document"))
 
     val math = MathProxy(JsSymbol("Math"))
+    val json = JsonProxy(JsSymbol("JSON"))
 
     fun emit(node: JsNode) {
         nodes += node
@@ -48,7 +46,7 @@ abstract class JsNodeBuilder<T> : JsExpressionBuilder<T> {
             JsFunctionBuilder(
                 async,
                 name,
-                parameters.map { JsParameter(it, false) },
+                parameters.map(::JsParameter),
             ).apply(block).build(),
         )
 
@@ -65,7 +63,7 @@ abstract class JsNodeBuilder<T> : JsExpressionBuilder<T> {
             JsFunctionBuilder(
                 async,
                 name,
-                parameters.map { JsParameter(it, false) },
+                parameters.map(::JsParameter),
             ).apply(block).build(),
         )
 

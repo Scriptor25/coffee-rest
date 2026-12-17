@@ -91,9 +91,8 @@ interface JsExpressionBuilder<T> {
         block: JsFunctionBuilder.(Array<JsSymbol>) -> Unit,
     ): JsFunction {
         return JsFunctionBuilder(
-            async,
-            null,
-            parameters.map { JsParameter(it, false) },
+            async = async,
+            parameters = parameters.map(::JsParameter),
         ).apply(block).build()
     }
 

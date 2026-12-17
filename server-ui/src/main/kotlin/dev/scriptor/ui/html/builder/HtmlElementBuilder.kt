@@ -133,9 +133,7 @@ open class HtmlElementBuilder(
         block: JsFunctionBuilder.(Array<JsSymbol>) -> Unit,
     ) {
         val function = JsFunctionBuilder(
-            false,
-            null,
-            listOf(JsParameter("event", false)),
+            parameters = listOf(JsParameter("event")),
         ).apply(block).build()
 
         listeners += HtmlEventListener(

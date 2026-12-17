@@ -6,9 +6,9 @@ import dev.scriptor.ui.js.JsParameter
 import dev.scriptor.ui.js.JsSymbol
 
 class JsFunctionBuilder(
-    val async: Boolean,
-    val name: String?,
-    val parameters: List<JsParameter>,
+    val async: Boolean = false,
+    val name: String? = null,
+    val parameters: List<JsParameter> = emptyList(),
 ) : JsNodeBuilder<JsFunction>() {
 
     override fun build(): JsFunction {

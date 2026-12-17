@@ -18,9 +18,8 @@ class JsPromiseProxy(value: JsExpression) : JsProxy(value) {
 
     fun catch(async: Boolean = false, block: JsFunctionBuilder.(Array<JsSymbol>) -> Unit): JsPromiseProxy {
         val onRejected = JsFunctionBuilder(
-            async,
-            null,
-            listOf(JsParameter("reason", false)),
+            async = async,
+            parameters = listOf(JsParameter("reason")),
         ).apply(block).build()
 
         return catch(onRejected)
@@ -46,9 +45,8 @@ class JsPromiseProxy(value: JsExpression) : JsProxy(value) {
 
     fun then(async: Boolean = false, block: JsFunctionBuilder.(Array<JsSymbol>) -> Unit): JsPromiseProxy {
         val onFulfilled = JsFunctionBuilder(
-            async,
-            null,
-            listOf(JsParameter("value", false)),
+            async = async,
+            parameters = listOf(JsParameter("value")),
         ).apply(block).build()
 
         return then(onFulfilled)
@@ -60,15 +58,13 @@ class JsPromiseProxy(value: JsExpression) : JsProxy(value) {
         rejectedBlock: JsFunctionBuilder.(Array<JsSymbol>) -> Unit,
     ): JsPromiseProxy {
         val onFulfilled = JsFunctionBuilder(
-            async,
-            null,
-            listOf(JsParameter("value", false)),
+            async = async,
+            parameters = listOf(JsParameter("value")),
         ).apply(fulfilledBlock).build()
 
         val onRejected = JsFunctionBuilder(
-            async,
-            null,
-            listOf(JsParameter("value", false)),
+            async = async,
+            parameters = listOf(JsParameter("value")),
         ).apply(rejectedBlock).build()
 
         return then(onFulfilled, onRejected)
