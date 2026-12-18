@@ -447,12 +447,12 @@ class DocumentProxy(value: JsExpression) : NodeProxy(value), DocumentClassProxy 
         return (queryCommandSupported)(command)
     }
 
-    fun querySelector(selectors: String): JsCall {
-        return (querySelector)(JsString(selectors))
+    fun querySelector(selectors: String): ElementProxy {
+        return ElementProxy((querySelector)(JsString(selectors)))
     }
 
-    fun querySelector(selectors: JsExpression): JsCall {
-        return (querySelector)(selectors)
+    fun querySelector(selectors: JsExpression): ElementProxy {
+        return ElementProxy((querySelector)(selectors))
     }
 
     fun querySelectorAll(selectors: String): JsCall {
