@@ -2,7 +2,7 @@ package dev.scriptor.ui.js.proxy
 
 import dev.scriptor.ui.js.*
 
-class ElementProxy(value: JsExpression) : NodeProxy(value) {
+open class ElementProxy(value: JsExpression) : NodeProxy(value) {
 
     val activeViewTransition by proxy("activeViewTransition")
     var ariaActiveDescendantElement by proxy("ariaActiveDescendantElement")
