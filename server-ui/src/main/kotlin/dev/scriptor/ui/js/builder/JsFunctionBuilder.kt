@@ -20,12 +20,12 @@ class JsFunctionBuilder(
         )
     }
 
-    fun apply(block: JsFunctionBuilder.(Array<JsSymbol>) -> Unit): JsFunctionBuilder {
+    fun apply(block: JsFunctionBuilder.(parameters: Array<JsSymbol>) -> Unit): JsFunctionBuilder {
         block(parameters.map { JsSymbol(it.name) }.toTypedArray())
         return this
     }
 
-    fun apply(block: JsFunctionBuilder.(JsSymbol, Array<JsSymbol>) -> Unit): JsFunctionBuilder {
+    fun apply(block: JsFunctionBuilder.(self: JsSymbol, parameters: Array<JsSymbol>) -> Unit): JsFunctionBuilder {
         requireNotNull(name)
         block(JsSymbol(name), parameters.map { JsSymbol(it.name) }.toTypedArray())
         return this

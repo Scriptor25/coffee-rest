@@ -7,7 +7,7 @@ open class EventTargetProxy(value: JsExpression) : JsProxy(value) {
     val addEventListener by proxy("addEventListener")
     val dispatchEvent by proxy("dispatchEvent")
     val removeEventListener by proxy("removeEventListener")
-    val htmlWhen by proxy("when")
+    val jsWhen by proxy("when")
 
     fun addEventListener(type: String, listener: JsExpression, useCapture: Boolean): JsCall {
         return (addEventListener)(JsString(type), listener, JsBoolean(useCapture))
@@ -38,10 +38,10 @@ open class EventTargetProxy(value: JsExpression) : JsProxy(value) {
     }
 
     fun htmlWhen(type: String, options: JsExpression = JsUndefined): JsCall {
-        return (htmlWhen)(JsString(type), options)
+        return (jsWhen)(JsString(type), options)
     }
 
     fun htmlWhen(type: JsExpression, options: JsExpression = JsUndefined): JsCall {
-        return (htmlWhen)(type, options)
+        return (jsWhen)(type, options)
     }
 }

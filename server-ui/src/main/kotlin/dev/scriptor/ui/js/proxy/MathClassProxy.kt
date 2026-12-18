@@ -3,7 +3,16 @@ package dev.scriptor.ui.js.proxy
 import dev.scriptor.ui.js.JsCall
 import dev.scriptor.ui.js.JsExpression
 
-class MathProxy(value: JsExpression) : JsProxy(value) {
+class MathClassProxy(value: JsExpression) : JsProxy(value) {
+
+    val E by proxy("E")
+    val LN2 by proxy("LN2")
+    val LN10 by proxy("LN10")
+    val LOG2E by proxy("LOG2E")
+    val LOG10E by proxy("LOG10E")
+    val PI by proxy("PI")
+    val SQRT1_2 by proxy("SQRT1_2")
+    val SQRT2 by proxy("SQRT2")
 
     val abs by proxy("abs")
     val acos by proxy("acos")

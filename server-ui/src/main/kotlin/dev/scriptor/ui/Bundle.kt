@@ -3,9 +3,7 @@ package dev.scriptor.ui
 import dev.scriptor.ui.css.builder.CssNodesBuilder
 import dev.scriptor.ui.dom.builder.WithBundle
 import dev.scriptor.ui.html.builder.HtmlDocumentBuilder
-import dev.scriptor.ui.js.JsExpression
 import dev.scriptor.ui.js.builder.JsNodesBuilder
-import dev.scriptor.ui.js.proxy.ElementProxy
 import kotlin.reflect.KClass
 
 class Bundle internal constructor() {

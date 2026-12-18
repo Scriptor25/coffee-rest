@@ -11,8 +11,9 @@ abstract class JsNodeBuilder<T> : JsExpressionBuilder<T> {
     val window = WindowProxy(JsSymbol("window"))
     val document = DocumentProxy(JsSymbol("document"))
 
-    val math = MathProxy(JsSymbol("Math"))
-    val json = JsonProxy(JsSymbol("JSON"))
+    val math: MathClassProxy = MathClassProxy(JsSymbol("Math"))
+    val json: JsonClassProxy = JsonClassProxy(JsSymbol("JSON"))
+    val promise: PromiseClassProxy = PromiseProxy(JsSymbol("Promise"))
 
     fun emit(node: JsNode) {
         nodes += node

@@ -17,12 +17,12 @@ class WindowProxy(value: JsExpression) : EventTargetProxy(value) {
     val scrollBy by proxy("scrollBy")
     val sessionStorage by proxy("sessionStorage", ::StorageProxy)
 
-    fun fetch(resource: String, options: JsExpression = JsUndefined): JsPromiseProxy {
+    fun fetch(resource: String, options: JsExpression = JsUndefined): PromiseProxy {
         return fetch(JsString(resource), options)
     }
 
-    fun fetch(resource: JsExpression, options: JsExpression = JsUndefined): JsPromiseProxy {
-        return JsPromiseProxy((fetch)(resource, options))
+    fun fetch(resource: JsExpression, options: JsExpression = JsUndefined): PromiseProxy {
+        return PromiseProxy((fetch)(resource, options))
     }
 
     fun open(url: JsExpression): JsCall {

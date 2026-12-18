@@ -3,7 +3,7 @@ package dev.scriptor.ui.js.proxy
 import dev.scriptor.ui.js.*
 import dev.scriptor.ui.js.builder.JsFunctionBuilder
 
-class JsonProxy(value: JsExpression) : JsProxy(value) {
+class JsonClassProxy(value: JsExpression) : JsProxy(value) {
 
     val isRawJSON by proxy("isRawJSON")
     val parse by proxy("parse")
